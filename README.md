@@ -110,3 +110,7 @@ git push -u origin latihan/namamu
 
 - Error saat `git push` atau `git pull`: jangan paksa. Kirim pesan error lengkapnya ke lead.
 - Jangan pernah memakai `git push --force`.
+
+## Panduan Tim
+
+Pemasangan, alur Git, dan pembagian tugas ada di [PANDUAN-TIM.md](PANDUAN-TIM.md).
