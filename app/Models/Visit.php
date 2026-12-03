@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
+
 
 class Visit extends Model
 {
@@ -34,4 +36,29 @@ class Visit extends Model
     {
         return $this->hasMany(Message::class);
     }
+
+    public function reads(): HasMany
+{
+    return $this->hasMany(VisitRead::class);
+}
+
+public function unreadCountFor(User $user): int
+{
+    return $this->messages()->unreadFor($user)->count();
+}
+
+public function markReadBy(User $user): void
+{
+    $this->reads()->updateOrCreate(
+        ['user_id' => $user->id],
+        ['last_read_at' => now()]
+    );
+}
+
+public function scopeWithUnreadFor(Builder $query, User $user): Builder
+{
+    return $query->withCount([
+        'messages as unread_count' => fn ($q) => $q->unreadFor($user),
+    ]);
+}
 }
