@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class Visit extends Model
 {
-    protected $fillable = ['hospital_id', 'department', 'scheduled_at', 'status'];
+    protected $fillable = ['hospital_id', 'department', 'scheduled_at', 'status', 'notes'];
 
     protected function casts(): array
     {
