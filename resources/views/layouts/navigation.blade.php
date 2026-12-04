@@ -20,6 +20,14 @@
                             Rumah Sakit
                         </x-nav-link>
                     @endif
+                    @if (Auth::user()->role === 'pendamping')
+                        <x-nav-link :href="route('pendamping.patients.index')" :active="request()->routeIs('pendamping.patients.*')">
+                            Pasien
+                        </x-nav-link>
+                        <x-nav-link :href="route('pendamping.visits.index')" :active="request()->routeIs('pendamping.visits.*')">
+                            Kunjungan
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -75,6 +83,14 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @if (Auth::user()->role === 'pendamping')
+                <x-responsive-nav-link :href="route('pendamping.patients.index')" :active="request()->routeIs('pendamping.patients.*')">
+                    Pasien
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pendamping.visits.index')" :active="request()->routeIs('pendamping.visits.*')">
+                    Kunjungan
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
