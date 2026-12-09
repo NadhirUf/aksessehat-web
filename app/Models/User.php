@@ -36,7 +36,7 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             'admin' => 'admin.dashboard',
-            'petugas' => 'petugas.dashboard',
+            'petugas' => 'profile.edit', // sementara, kembalikan ke petugas.dashboard saat petugas dipasang
             'pasien' => 'pasien.dashboard',
             default => 'pendamping.dashboard',
         };

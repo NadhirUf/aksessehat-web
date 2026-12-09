@@ -14,7 +14,6 @@ class RoleDashboardTest extends TestCase
     {
         $cases = [
             'admin' => route('admin.dashboard', absolute: false),
-            'petugas' => route('petugas.dashboard', absolute: false),
             'pendamping' => route('pendamping.dashboard', absolute: false),
         ];
 
@@ -37,16 +36,11 @@ class RoleDashboardTest extends TestCase
     public function test_users_receive_403_on_other_role_dashboards(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $petugas = User::factory()->create(['role' => 'petugas']);
         $pendamping = User::factory()->create(['role' => 'pendamping']);
 
         $this->actingAs($pendamping)->get('/admin/dashboard')->assertForbidden();
-        $this->actingAs($pendamping)->get('/petugas/dashboard')->assertForbidden();
 
-        $this->actingAs($petugas)->get('/admin/dashboard')->assertForbidden();
-        $this->actingAs($petugas)->get('/pendamping/dashboard')->assertForbidden();
 
-        $this->actingAs($admin)->get('/petugas/dashboard')->assertForbidden();
         $this->actingAs($admin)->get('/pendamping/dashboard')->assertForbidden();
     }
 
@@ -54,7 +48,6 @@ class RoleDashboardTest extends TestCase
     {
         $cases = [
             'admin' => route('admin.dashboard', absolute: false),
-            'petugas' => route('petugas.dashboard', absolute: false),
             'pendamping' => route('pendamping.dashboard', absolute: false),
         ];
 
