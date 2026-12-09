@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\CaregiverController as AdminCaregiverController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\HospitalController as AdminHospitalController;
+use App\Http\Controllers\Admin\PatientUserController as AdminPatientUserController;
 use App\Http\Controllers\Admin\PhraseTemplateController as AdminPhraseTemplateController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\Pasien\DashboardController as PasienDashboardController;
 use App\Http\Controllers\Pasien\MessageController as PasienMessageController;
+use App\Http\Controllers\Pasien\ServiceRequestController as PasienServiceRequestController;
 use App\Http\Controllers\Pasien\VisitController as PasienVisitController;
 use App\Http\Controllers\Pendamping\MessageController as PendampingMessageController;
 use App\Http\Controllers\Pendamping\PatientAccountController;
@@ -38,6 +41,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('frasa', AdminPhraseTemplateController::class)
         ->except(['show'])
         ->parameters(['frasa' => 'frasa']);
+
+    Route::resource('pendamping', AdminCaregiverController::class)
+        ->except(['show'])
+        ->parameters(['pendamping' => 'pendamping']);
+
+    Route::resource('pasien', AdminPatientUserController::class)
+        ->except(['show'])
+        ->parameters(['pasien' => 'pasien']);
 });
 
 
@@ -52,9 +63,10 @@ Route::middleware(['auth', 'role:pendamping'])->prefix('pendamping')->name('pend
         ->name('pasien.akun.store');
     Route::patch('pasien/{patient}/akun/password', [PatientAccountController::class, 'updatePassword'])
         ->name('pasien.akun.update-password');
+    Route::delete('pasien/{patient}/akun', [PatientAccountController::class, 'destroy'])
+        ->name('pasien.akun.destroy');
 
     Route::resource('kunjungan', VisitController::class)
-        ->except(['destroy'])
         ->parameters(['kunjungan' => 'visit']);
     Route::patch('kunjungan/{visit}/batal', [VisitController::class, 'cancel'])
         ->name('kunjungan.cancel');
@@ -63,6 +75,10 @@ Route::middleware(['auth', 'role:pendamping'])->prefix('pendamping')->name('pend
         ->name('kunjungan.layanan.store');
     Route::patch('layanan/{serviceRequest}/batal', [ServiceRequestController::class, 'cancel'])
         ->name('layanan.cancel');
+    Route::get('layanan/{serviceRequest}/ubah', [ServiceRequestController::class, 'edit'])
+        ->name('layanan.edit');
+    Route::put('layanan/{serviceRequest}', [ServiceRequestController::class, 'update'])
+        ->name('layanan.update');
 
     Route::post('kunjungan/{visit}/pesan', [PendampingMessageController::class, 'store'])
         ->name('kunjungan.pesan.store');
@@ -73,6 +89,10 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->name('pasien.')->g
     Route::get('/kunjungan', [PasienVisitController::class, 'index'])->name('kunjungan.index');
     Route::get('/kunjungan/{visit}', [PasienVisitController::class, 'show'])->name('kunjungan.show');
     Route::post('/kunjungan/{visit}/pesan', [PasienMessageController::class, 'store'])->name('kunjungan.pesan.store');
+    Route::post('/kunjungan/{visit}/layanan', [PasienServiceRequestController::class, 'store'])->name('kunjungan.layanan.store');
+    Route::get('/layanan/{serviceRequest}/ubah', [PasienServiceRequestController::class, 'edit'])->name('layanan.edit');
+    Route::put('/layanan/{serviceRequest}', [PasienServiceRequestController::class, 'update'])->name('layanan.update');
+    Route::patch('/layanan/{serviceRequest}/batal', [PasienServiceRequestController::class, 'cancel'])->name('layanan.cancel');
 });
 
 Route::middleware('auth')->group(function () {

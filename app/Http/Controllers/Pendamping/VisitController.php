@@ -135,4 +135,25 @@ class VisitController extends Controller
             'notes' => $request->validated('notes'),
         ];
     }
+
+    public function destroy(Visit $visit): RedirectResponse
+    {
+        Gate::authorize('delete', $visit);
+
+        if ($visit->messages()->exists()) {
+            return redirect()
+                ->route('pendamping.kunjungan.show', $visit)
+                ->with('error', 'Kunjungan ini punya riwayat percakapan, sehingga tidak dapat dihapus.');
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($visit): void {
+            $visit->serviceRequests()->delete();
+            $visit->reads()->delete();
+            $visit->delete();
+        });
+
+        return redirect()
+            ->route('pendamping.kunjungan.index')
+            ->with('status', 'Kunjungan berhasil dihapus.');
+    }
 }

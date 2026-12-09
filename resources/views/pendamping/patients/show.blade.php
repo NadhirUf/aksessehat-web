@@ -120,6 +120,20 @@
                             Atur Ulang Password
                         </x-primary-button>
                     </form>
+
+                    <hr class="border-slate-200">
+
+                    <form
+                        method="POST"
+                        action="{{ route('pendamping.pasien.akun.destroy', $patient) }}"
+                        onsubmit="return confirm('Hapus akun login pasien ini? Data pasien tetap tersimpan.');"
+                    >
+                        @csrf
+                        @method('DELETE')
+                        <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
+                            Hapus Akun Pasien
+                        </x-danger-button>
+                    </form>
                 @else
                     <p class="text-lg text-slate-700 leading-relaxed">
                         Pasien belum memiliki akun login. Buat akun agar pasien bisa membaca pesan dan mengirim frasa cepat sendiri.

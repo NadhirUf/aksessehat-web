@@ -56,6 +56,12 @@
                     <p class="text-4xl font-semibold text-slate-900 tabular-nums">
                         {{ $pendampingCount }}
                     </p>
+                    <a
+                        href="{{ route('admin.pendamping.index') }}"
+                        class="inline-flex items-center min-h-[44px] text-base font-semibold text-teal-800 underline hover:text-teal-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 rounded"
+                    >
+                        Kelola Pendamping
+                    </a>
                 </section>
 
                 <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-2">
@@ -65,6 +71,12 @@
                     <p class="text-4xl font-semibold text-slate-900 tabular-nums">
                         {{ $pasienCount }}
                     </p>
+                    <a
+                        href="{{ route('admin.pasien.index') }}"
+                        class="inline-flex items-center min-h-[44px] text-base font-semibold text-teal-800 underline hover:text-teal-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 rounded"
+                    >
+                        Kelola Pasien
+                    </a>
                 </section>
 
                 <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-2 sm:col-span-2 lg:col-span-2">
