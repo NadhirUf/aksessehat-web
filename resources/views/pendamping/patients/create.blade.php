@@ -1,30 +1,32 @@
 <x-app-layout>
-    <x-slot name="title">Tambah Pasien</x-slot>
+    <x-slot name="title">Tambah Pasien Baru</x-slot>
 
     <x-slot name="header">
-        <div class="flex flex-col gap-2">
-            <a href="{{ route('pendamping.patients.index') }}"
-               class="inline-flex items-center gap-2 self-start min-h-12 px-3 -ms-3 rounded-lg text-base font-medium text-[#24553F] hover:bg-slate-100 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-900 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors duration-150 motion-reduce:transition-none">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                </svg>
-                <span>Kembali ke daftar</span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <h1 class="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">
+                Tambah Pasien Baru
+            </h1>
+            <a
+                href="{{ route('pendamping.pasien.index') }}"
+                class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+            >
+                Kembali ke Daftar
             </a>
-            <h1 class="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">Tambah pasien</h1>
-            <p class="text-base text-slate-700">Isi identitas pasien dan cara berkomunikasi yang paling nyaman</p>
         </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl">
-                @include('pendamping.patients._form', [
-                    'patient' => null,
-                    'action' => route('pendamping.patients.store'),
-                    'method' => 'POST',
-                    'submit' => 'Simpan pasien',
-                    'cancel' => route('pendamping.patients.index'),
-                ])
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm">
+                <form method="POST" action="{{ route('pendamping.pasien.store') }}">
+                    @csrf
+
+                    @include('pendamping.patients._form', [
+                        'patient' => null,
+                        'submitLabel' => 'Simpan Data Pasien',
+                        'cancelUrl' => route('pendamping.pasien.index'),
+                    ])
+                </form>
             </div>
         </div>
     </div>

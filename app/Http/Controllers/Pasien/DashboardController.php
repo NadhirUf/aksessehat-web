@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers\Pasien;
+
+use App\Http\Controllers\Controller;
+use App\Models\Visit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    public function __invoke(Request $request): View
+    {
+        Gate::authorize('pasien.visit.viewAny');
+
+        $patient = $request->user()->patientProfile;
+
+        $scheduledCount = $patient
+            ? $patient->visits()->where('status', Visit::STATUS_TERJADWAL)->count()
+            : 0;
+
+        return view('pasien.dashboard', [
+            'hasPatientProfile' => $patient !== null,
+            'scheduledCount' => $scheduledCount,
+        ]);
+    }
+}

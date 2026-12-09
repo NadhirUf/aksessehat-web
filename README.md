@@ -96,6 +96,7 @@ Akun contoh (hanya untuk lokal, password `password`):
 | Admin | admin@aksessehat.test |
 | Petugas RS | petugas@aksessehat.test |
 | Pendamping | pendamping@aksessehat.test |
+| Pasien | pasien@aksessehat.test |
 
 ## Aturan kerja tim
 

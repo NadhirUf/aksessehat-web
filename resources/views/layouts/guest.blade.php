@@ -5,9 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>AksesSehat</title>
+        <title>{{ isset($title) ? $title . ' — AksesSehat' : 'AksesSehat' }}</title>
 
-        <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-ikon.jpeg') }}">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,34 +16,17 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-[#F7F6F2] text-slate-900">
-        <div class="relative min-h-screen flex flex-col lg:flex-row lg:items-center lg:justify-end">
-            <div class="w-full h-44 sm:h-48 lg:h-full lg:absolute lg:inset-0 bg-[#E9ECE9] overflow-hidden shrink-0">
-                <img src="{{ asset('images/hero-rumah-sakit.jpeg') }}"
-                     alt=""
-                     width="1600"
-                     height="900"
-                     loading="eager"
-                     class="w-full h-full object-cover object-center">
+    <body class="font-sans text-lg text-slate-900 bg-[#f6f7f5] antialiased">
+        <main class="min-h-screen flex flex-col sm:justify-center items-center px-4 py-8">
+            <div class="mb-6 flex justify-center">
+                <a href="/" class="inline-flex items-center justify-center min-h-[48px] rounded-lg px-3 py-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
+                    <x-application-logo class="h-16 sm:h-20 w-auto" />
+                </a>
             </div>
 
-            <main class="relative z-10 flex-1 lg:flex-none w-full lg:w-auto flex items-center justify-center p-4 sm:p-8 lg:py-10 lg:pe-12 xl:pe-20 bg-[#F7F6F2] lg:bg-transparent">
-                <div class="w-full max-w-md lg:w-[28rem] bg-white border border-slate-200 border-t-4 border-t-[#24553F] rounded-2xl shadow-sm lg:shadow-lg p-6 sm:p-8">
-                    <div class="mb-6">
-                        <a href="/"
-                           class="inline-flex items-center bg-[#F7F7F7] px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-slate-900 focus-visible:ring-offset-2 focus-visible:ring-offset-white">
-                            <img src="{{ asset('images/logo-aksessehat.jpeg') }}"
-                                 alt="AksesSehat"
-                                 width="1584"
-                                 height="418"
-                                 loading="eager"
-                                 class="h-9 sm:h-10 w-auto">
-                        </a>
-                    </div>
-
-                    {{ $slot }}
-                </div>
-            </main>
-        </div>
+            <div class="w-full sm:max-w-md px-6 py-6 bg-white border border-slate-300 rounded-xl shadow-sm">
+                {{ $slot }}
+            </div>
+        </main>
     </body>
 </html>
