@@ -23,6 +23,7 @@ class VisitController extends Controller
 
         $visits = Visit::query()
             ->whereHas('patient.caregivers', fn ($query) => $query->where('users.id', $request->user()->id))
+            ->withUnreadFor($request->user())
             ->with(['patient', 'hospital', 'serviceRequests'])
             ->orderBy('scheduled_at')
             ->get();
@@ -54,7 +55,7 @@ class VisitController extends Controller
             ->with('status', 'Kunjungan berhasil dibuat.');
     }
 
-    public function show(Visit $visit): View
+    public function show(Request $request, Visit $visit): View
     {
         Gate::authorize('view', $visit);
 
@@ -65,13 +66,16 @@ class VisitController extends Controller
             'messages' => fn ($query) => $query->with('user')->oldest('created_at')->orderBy('id'),
         ]);
 
+        $newMessageCount = $visit->unreadCountFor($request->user());
+        $visit->markReadBy($request->user());
+
         $phraseTemplates = PhraseTemplate::query()
             ->where('is_active', true)
             ->orderBy('category')
             ->orderBy('id')
             ->get();
 
-        return view('pendamping.visits.show', compact('visit', 'phraseTemplates'));
+        return view('pendamping.visits.show', compact('visit', 'phraseTemplates', 'newMessageCount'));
     }
 
     public function edit(Request $request, Visit $visit): View

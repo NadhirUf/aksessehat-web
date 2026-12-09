@@ -10,6 +10,7 @@ use App\Http\Controllers\Pasien\DashboardController as PasienDashboardController
 use App\Http\Controllers\Pasien\MessageController as PasienMessageController;
 use App\Http\Controllers\Pasien\ServiceRequestController as PasienServiceRequestController;
 use App\Http\Controllers\Pasien\VisitController as PasienVisitController;
+use App\Http\Controllers\Pendamping\DashboardController as PendampingDashboardController;
 use App\Http\Controllers\Pendamping\MessageController as PendampingMessageController;
 use App\Http\Controllers\Pendamping\PatientAccountController;
 use App\Http\Controllers\Pendamping\PatientController;
@@ -53,9 +54,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 
 Route::middleware(['auth', 'role:pendamping'])->prefix('pendamping')->name('pendamping.')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pendamping.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', PendampingDashboardController::class)->name('dashboard');
 
     Route::resource('pasien', PatientController::class)
         ->parameters(['pasien' => 'patient']);
