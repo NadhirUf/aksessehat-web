@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Pendamping;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\VisitRequest;
+use App\Http\Requests\Pendamping\StoreVisitRequest;
+use App\Http\Requests\Pendamping\UpdateVisitRequest;
+use App\Http\Requests\Pendamping\VisitRequest;
 use App\Models\Hospital;
-use App\Models\Patient;
+use App\Models\PhraseTemplate;
+use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -19,13 +21,11 @@ class VisitController extends Controller
     {
         Gate::authorize('viewAny', Visit::class);
 
-        $userId = $request->user()->id;
-
         $visits = Visit::query()
+            ->whereHas('patient.caregivers', fn ($query) => $query->where('users.id', $request->user()->id))
             ->with(['patient', 'hospital', 'serviceRequests'])
-            ->whereHas('patient.caregivers', fn ($query) => $query->where('users.id', $userId))
             ->orderBy('scheduled_at')
-            ->paginate(10);
+            ->get();
 
         return view('pendamping.visits.index', compact('visits'));
     }
@@ -34,54 +34,24 @@ class VisitController extends Controller
     {
         Gate::authorize('create', Visit::class);
 
-        $userId = $request->user()->id;
-
-        $patients = Patient::query()
-            ->whereHas('caregivers', fn ($query) => $query->where('users.id', $userId))
-            ->orderBy('name')
-            ->get();
-
-        $requestedPatientId = $request->integer('patient_id');
-        $selectedPatientId = $patients->contains('id', $requestedPatientId) ? $requestedPatientId : null;
-
-        $hospitals = Hospital::query()
-            ->with(['facilities' => fn ($query) => $query->where('is_available', true)->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-
-        return view('pendamping.visits.create', compact('patients', 'selectedPatientId', 'hospitals'));
+        return view('pendamping.visits.create', $this->formOptions($request->user()));
     }
 
-    public function store(VisitRequest $request): RedirectResponse
+    public function store(StoreVisitRequest $request): RedirectResponse
     {
-        $patient = Patient::findOrFail($request->validated('patient_id'));
-        Gate::authorize('create', [Visit::class, $patient]);
+        Gate::authorize('create', Visit::class);
 
-        $user = $request->user();
-
-        $visit = DB::transaction(function () use ($request, $patient, $user) {
-            $visit = new Visit($request->visitData());
-            $visit->patient_id = $patient->id;
-            $visit->status = 'terjadwal';
-            $visit->created_by = $user->id;
-            $visit->save();
-
-            $notes = $request->serviceRequestNotes();
-
-            foreach ($request->serviceRequestTypes() as $type) {
-                $visit->serviceRequests()->create([
-                    'type' => $type,
-                    'status' => 'diminta',
-                    'notes' => $notes,
-                ]);
-            }
-
-            return $visit;
-        });
+        $visit = new Visit($this->visitAttributes($request));
+        $visit->patient_id = $request->user()
+            ->patients()
+            ->findOrFail($request->validated('patient_id'))
+            ->id;
+        $visit->status = Visit::STATUS_TERJADWAL;
+        $visit->save();
 
         return redirect()
-            ->route('pendamping.visits.show', $visit)
-            ->with('status', 'Kunjungan sudah disimpan');
+            ->route('pendamping.kunjungan.show', $visit)
+            ->with('status', 'Kunjungan berhasil dibuat.');
     }
 
     public function show(Visit $visit): View
@@ -90,10 +60,79 @@ class VisitController extends Controller
 
         $visit->load([
             'patient',
-            'hospital.facilities' => fn ($query) => $query->where('is_available', true)->orderBy('name'),
-            'serviceRequests' => fn ($query) => $query->orderBy('id'),
+            'hospital',
+            'serviceRequests' => fn ($query) => $query->with('handler')->latest(),
+            'messages' => fn ($query) => $query->with('user')->oldest('created_at')->orderBy('id'),
         ]);
 
-        return view('pendamping.visits.show', compact('visit'));
+        $phraseTemplates = PhraseTemplate::query()
+            ->where('is_active', true)
+            ->orderBy('category')
+            ->orderBy('id')
+            ->get();
+
+        return view('pendamping.visits.show', compact('visit', 'phraseTemplates'));
+    }
+
+    public function edit(Request $request, Visit $visit): View
+    {
+        Gate::authorize('update', $visit);
+
+        return view('pendamping.visits.edit', array_merge(
+            ['visit' => $visit],
+            $this->formOptions($request->user())
+        ));
+    }
+
+    public function update(UpdateVisitRequest $request, Visit $visit): RedirectResponse
+    {
+        Gate::authorize('update', $visit);
+
+        $visit->fill($this->visitAttributes($request));
+        $visit->patient_id = $request->user()
+            ->patients()
+            ->findOrFail($request->validated('patient_id'))
+            ->id;
+        $visit->save();
+
+        return redirect()
+            ->route('pendamping.kunjungan.show', $visit)
+            ->with('status', 'Jadwal kunjungan berhasil diperbarui.');
+    }
+
+    public function cancel(Visit $visit): RedirectResponse
+    {
+        Gate::authorize('cancel', $visit);
+
+        $visit->status = Visit::STATUS_DIBATALKAN;
+        $visit->save();
+
+        return redirect()
+            ->route('pendamping.kunjungan.show', $visit)
+            ->with('status', 'Kunjungan berhasil dibatalkan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formOptions(User $user): array
+    {
+        return [
+            'patients' => $user->patients()->orderBy('name')->get(),
+            'hospitals' => Hospital::query()->orderBy('name')->get(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function visitAttributes(VisitRequest $request): array
+    {
+        return [
+            'hospital_id' => $request->validated('hospital_id'),
+            'department' => $request->validated('department'),
+            'scheduled_at' => $request->validated('scheduled_at'),
+            'notes' => $request->validated('notes'),
+        ];
     }
 }

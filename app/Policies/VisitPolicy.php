@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\Patient;
 use App\Models\User;
 use App\Models\Visit;
 
@@ -13,40 +12,37 @@ class VisitPolicy
         return $user->role === 'pendamping';
     }
 
+    public function create(User $user): bool
+    {
+        return $user->role === 'pendamping';
+    }
+
     public function view(User $user, Visit $visit): bool
     {
-        return $this->isLinkedPatient($user, $visit->patient);
+        return $this->isLinkedCaregiver($user, $visit);
     }
 
-    public function create(User $user, ?Patient $patient = null): bool
-    {
-        if ($user->role !== 'pendamping') {
-            return false;
-        }
-
-        if ($patient === null) {
-            return true;
-        }
-
-        return $this->isLinkedPatient($user, $patient);
-    }
-
-    /** Pendamping tidak boleh mengubah status kunjungan; hanya bagian petugas. */
     public function update(User $user, Visit $visit): bool
     {
-        return false;
+        return $this->isLinkedCaregiver($user, $visit)
+            && $visit->canBeModifiedByCaregiver();
     }
 
-    public function delete(User $user, Visit $visit): bool
+    public function cancel(User $user, Visit $visit): bool
     {
-        return false;
+        return $this->isLinkedCaregiver($user, $visit)
+            && $visit->canBeModifiedByCaregiver();
     }
 
-    /** Hanya pendamping yang terhubung lewat caregiver_links. */
-    private function isLinkedPatient(User $user, ?Patient $patient): bool
+    public function sendMessage(User $user, Visit $visit): bool
+    {
+        return $this->isLinkedCaregiver($user, $visit)
+            && $visit->canBeModifiedByCaregiver();
+    }
+
+    private function isLinkedCaregiver(User $user, Visit $visit): bool
     {
         return $user->role === 'pendamping'
-            && $patient !== null
-            && $patient->caregivers()->where('users.id', $user->id)->exists();
+            && $user->patients()->where('patients.id', $visit->patient_id)->exists();
     }
 }

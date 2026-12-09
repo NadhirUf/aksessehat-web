@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -31,13 +32,28 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function hospital(): BelongsTo
-{
-    return $this->belongsTo(Hospital::class);
-}
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'admin.dashboard',
+            'petugas' => 'profile.edit', // sementara, kembalikan ke petugas.dashboard saat petugas dipasang
+            'pasien' => 'pasien.dashboard',
+            default => 'pendamping.dashboard',
+        };
+    }
 
-public function patients(): BelongsToMany
-{
-    return $this->belongsToMany(Patient::class, 'caregiver_links')->withTimestamps();
-}
+    public function hospital(): BelongsTo
+    {
+        return $this->belongsTo(Hospital::class);
+    }
+
+    public function patients(): BelongsToMany
+    {
+        return $this->belongsToMany(Patient::class, 'caregiver_links')->withTimestamps();
+    }
+
+    public function patientProfile(): HasOne
+    {
+        return $this->hasOne(Patient::class, 'user_id');
+    }
 }
