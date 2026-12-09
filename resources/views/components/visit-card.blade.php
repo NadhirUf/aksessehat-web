@@ -39,6 +39,21 @@
         <x-status-badge :status="$visit->status" :label="$visit->statusLabel()" />
     </div>
 
+    @php
+        $unreadMessages = array_key_exists('unread_count', $visit->getAttributes())
+            ? (int) $visit->getAttribute('unread_count')
+            : 0;
+    @endphp
+    @if ($unreadMessages > 0)
+        <p class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-amber-800 bg-amber-100 text-lg font-semibold text-amber-950">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
+            </svg>
+            <span>{{ $unreadMessages }} pesan baru</span>
+        </p>
+    @endif
+
     <p class="text-lg text-slate-800 font-medium tabular-nums">
         {{ $requestSummary ?? 'Permintaan layanan: ' . $visit->serviceRequests->count() }}
     </p>

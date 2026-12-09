@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pasien;
 
 use App\Http\Controllers\Controller;
+use App\Models\Message;
 use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,9 +21,17 @@ class DashboardController extends Controller
             ? $patient->visits()->where('status', Visit::STATUS_TERJADWAL)->count()
             : 0;
 
+        $unreadCount = $patient
+            ? Message::query()
+                ->whereIn('messages.visit_id', Visit::query()->where('patient_id', $patient->id)->select('visits.id'))
+                ->unreadFor($request->user())
+                ->count()
+            : 0;
+
         return view('pasien.dashboard', [
             'hasPatientProfile' => $patient !== null,
             'scheduledCount' => $scheduledCount,
+            'unreadCount' => $unreadCount,
         ]);
     }
 }

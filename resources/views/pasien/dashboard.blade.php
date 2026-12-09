@@ -31,6 +31,20 @@
                         {{ $scheduledCount }}
                     </p>
                 </section>
+
+                @if ($unreadCount > 0)
+                    <section class="bg-amber-50 border-2 border-amber-800 rounded-xl p-6 space-y-3">
+                        <p class="text-xl font-semibold text-amber-950">
+                            Anda punya {{ $unreadCount }} pesan baru
+                        </p>
+                        <a
+                            href="{{ route('pasien.kunjungan.index') }}"
+                            class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 bg-teal-700 text-white text-lg font-semibold rounded-lg hover:bg-teal-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                        >
+                            Buka Kunjungan
+                        </a>
+                    </section>
+                @endif
             @endif
 
             <div class="flex flex-col sm:flex-row gap-4">

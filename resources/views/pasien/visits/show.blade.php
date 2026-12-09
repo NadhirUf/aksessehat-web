@@ -21,6 +21,12 @@
                 <x-alert-banner type="status" :message="session('status')" />
             @endif
 
+            @if (($newMessageCount ?? 0) > 0)
+                <x-alert-banner type="warning">
+                    Ada {{ $newMessageCount }} pesan baru dalam percakapan ini. Lihat bagian percakapan di bawah.
+                </x-alert-banner>
+            @endif
+
             <!-- Informasi Kunjungan -->
             <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
