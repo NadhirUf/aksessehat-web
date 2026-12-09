@@ -39,4 +39,26 @@ class ServiceRequestController extends Controller
             ->route('pendamping.kunjungan.show', $serviceRequest->visit_id)
             ->with('status', 'Permintaan layanan berhasil dibatalkan.');
     }
+
+    public function edit(ServiceRequest $serviceRequest): \Illuminate\View\View
+    {
+        Gate::authorize('update', $serviceRequest);
+
+        return view('pendamping.service-requests.edit', compact('serviceRequest'));
+    }
+
+    public function update(\App\Http\Requests\Pendamping\UpdateServiceRequestRequest $request, ServiceRequest $serviceRequest): RedirectResponse
+    {
+        Gate::authorize('update', $serviceRequest);
+
+        $serviceRequest->fill([
+            'type' => $request->validated('type'),
+            'notes' => $request->validated('notes'),
+        ]);
+        $serviceRequest->save();
+
+        return redirect()
+            ->route('pendamping.kunjungan.show', $serviceRequest->visit_id)
+            ->with('status', 'Permintaan layanan berhasil diperbarui.');
+    }
 }

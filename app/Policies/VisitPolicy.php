@@ -34,6 +34,12 @@ class VisitPolicy
             && $visit->canBeModifiedByCaregiver();
     }
 
+    public function delete(User $user, Visit $visit): bool
+    {
+        return $this->isLinkedCaregiver($user, $visit)
+            && $visit->status === Visit::STATUS_DIBATALKAN;
+    }
+
     public function sendMessage(User $user, Visit $visit): bool
     {
         return $this->isLinkedCaregiver($user, $visit)

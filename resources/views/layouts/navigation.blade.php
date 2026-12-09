@@ -24,6 +24,12 @@
                         <x-nav-link :href="route('admin.petugas.index')" :active="request()->routeIs('admin.petugas.*')">
                             Petugas
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.pendamping.index')" :active="request()->routeIs('admin.pendamping.*')">
+                            Pendamping
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.pasien.index')" :active="request()->routeIs('admin.pasien.*')">
+                            Pasien
+                        </x-nav-link>
                         <x-nav-link :href="route('admin.frasa.index')" :active="request()->routeIs('admin.frasa.*')">
                             Frasa Cepat
                         </x-nav-link>
@@ -112,6 +118,12 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.petugas.index')" :active="request()->routeIs('admin.petugas.*')">
                     Petugas
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.pendamping.index')" :active="request()->routeIs('admin.pendamping.*')">
+                    Pendamping
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.pasien.index')" :active="request()->routeIs('admin.pasien.*')">
+                    Pasien
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.frasa.index')" :active="request()->routeIs('admin.frasa.*')">
                     Frasa Cepat

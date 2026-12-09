@@ -85,11 +85,76 @@
                                         Catatan: {{ $serviceRequest->notes }}
                                     </p>
                                 @endif
+
+                                @can('pasien.service-request.update', $serviceRequest)
+                                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                                        <a
+                                            href="{{ route('pasien.layanan.edit', $serviceRequest) }}"
+                                            class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                                        >
+                                            Ubah Permintaan
+                                        </a>
+                                        <form
+                                            method="POST"
+                                            action="{{ route('pasien.layanan.cancel', $serviceRequest) }}"
+                                            onsubmit="return confirm('Batalkan permintaan layanan ini?');"
+                                        >
+                                            @csrf
+                                            @method('PATCH')
+                                            <x-danger-button class="w-full sm:w-auto min-h-[48px] px-5 py-2.5">
+                                                Batalkan Permintaan
+                                            </x-danger-button>
+                                        </form>
+                                    </div>
+                                @endcan
                             </div>
                         @endforeach
                     </div>
                 @endif
             </section>
+
+            @can('pasien.service-request.create', $visit)
+                <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm">
+                    <form method="POST" action="{{ route('pasien.kunjungan.layanan.store', $visit) }}" class="space-y-4">
+                        @csrf
+
+                        <h2 class="text-xl font-semibold text-slate-900">
+                            Ajukan Permintaan Layanan
+                        </h2>
+
+                        <div>
+                            <x-input-label for="type" value="Jenis Layanan yang Dibutuhkan" class="font-semibold" />
+                            <select
+                                id="type"
+                                name="type"
+                                required
+                                class="mt-2 block w-full min-h-[48px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white focus:border-teal-700 focus:ring-2 focus:ring-teal-600"
+                            >
+                                <option value="">-- Pilih layanan --</option>
+                                @foreach (\App\Models\ServiceRequest::TYPES as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('type') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('type')" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="service_notes" value="Catatan (Opsional)" class="font-semibold" />
+                            <textarea
+                                id="service_notes"
+                                name="notes"
+                                rows="3"
+                                class="mt-2 block w-full min-h-[108px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white placeholder:text-slate-500 focus:border-teal-700 focus:ring-2 focus:ring-teal-600"
+                            >{{ old('notes') }}</textarea>
+                            <x-input-error :messages="$errors->get('notes')" class="mt-2" />
+                        </div>
+
+                        <x-primary-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
+                            Kirim Permintaan
+                        </x-primary-button>
+                    </form>
+                </section>
+            @endcan
 
             <!-- Percakapan & Frasa Cepat -->
             <x-visit-conversation

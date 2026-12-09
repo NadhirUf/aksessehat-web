@@ -21,6 +21,10 @@
                 <x-alert-banner type="status" :message="session('status')" />
             @endif
 
+            @if (session('error'))
+                <x-alert-banner type="error" :message="session('error')" />
+            @endif
+
             <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div class="space-y-1">
@@ -80,6 +84,19 @@
                         </form>
                     </div>
                 @endif
+                @can('delete', $visit)
+                    <form
+                        method="POST"
+                        action="{{ route('pendamping.kunjungan.destroy', $visit) }}"
+                        onsubmit="return confirm('Hapus kunjungan ini secara permanen?');"
+                    >
+                        @csrf
+                        @method('DELETE')
+                        <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
+                            Hapus Kunjungan
+                        </x-danger-button>
+                    </form>
+                @endcan
             </section>
 
             <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-5">
@@ -108,6 +125,14 @@
                                     </p>
                                 @endif
 
+                                @can('update', $serviceRequest)
+                                    <a
+                                        href="{{ route('pendamping.layanan.edit', $serviceRequest) }}"
+                                        class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                                    >
+                                        Ubah Permintaan
+                                    </a>
+                                @endcan
                                 @if ($serviceRequest->canBeCancelledByCaregiver())
                                     <form
                                         method="POST"

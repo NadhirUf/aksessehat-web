@@ -70,4 +70,33 @@ class PatientAccountController extends Controller
             ->route('pendamping.pasien.show', $patient)
             ->with('status', 'Kata sandi akun pasien berhasil diatur ulang.');
     }
+
+    public function destroy(Patient $patient): RedirectResponse
+    {
+        Gate::authorize('update', $patient);
+
+        $account = $patient->account;
+
+        if (! $account) {
+            return redirect()
+                ->route('pendamping.pasien.show', $patient)
+                ->with('error', 'Pasien ini belum memiliki akun.');
+        }
+
+        if (\App\Models\Message::query()->where('user_id', $account->id)->exists()) {
+            return redirect()
+                ->route('pendamping.pasien.show', $patient)
+                ->with('error', 'Akun pasien ini sudah punya riwayat pesan, sehingga tidak dapat dihapus.');
+        }
+
+        DB::transaction(function () use ($patient, $account): void {
+            $patient->user_id = null;
+            $patient->save();
+            $account->delete();
+        });
+
+        return redirect()
+            ->route('pendamping.pasien.show', $patient)
+            ->with('status', 'Akun pasien berhasil dihapus.');
+    }
 }
