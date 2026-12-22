@@ -97,6 +97,11 @@
 
         <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
             <x-landing.hero />
+            <x-landing.masalah-solusi />
+            <x-landing.cara-kerja />
+            <x-landing.alur-tiga-langkah />
+            <x-landing.demo-frasa-cepat />
+            <x-landing.komitmen-aksesibilitas />
         </main>
 
         <x-landing.footer />

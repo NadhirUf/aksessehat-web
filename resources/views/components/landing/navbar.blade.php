@@ -19,10 +19,10 @@
                     Beranda
                 </a>
                 <a
-                    href="#tentang"
+                    href="#cara-kerja"
                     class="inline-flex items-center min-h-[48px] px-4 py-2 rounded-lg text-base font-semibold text-slate-900 hover:bg-slate-100 hover:text-[#115E59] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
                 >
-                    Tentang
+                    Cara Kerja
                 </a>
             </div>
 
@@ -131,11 +131,11 @@
                     Beranda
                 </a>
                 <a
-                    href="#tentang"
+                    href="#cara-kerja"
                     @click="mobileMenuOpen = false"
                     class="inline-flex items-center min-h-[48px] px-3 py-2 rounded-lg text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
                 >
-                    Tentang
+                    Cara Kerja
                 </a>
             </div>
 

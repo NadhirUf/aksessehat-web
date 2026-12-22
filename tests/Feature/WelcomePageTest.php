@@ -44,4 +44,32 @@ class WelcomePageTest extends TestCase
             $response->assertDontSee('Sudah punya akun? Masuk');
         }
     }
+
+    public function test_welcome_page_renders_landing_sections_without_forbidden_promises(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('href="#cara-kerja"', false);
+        $response->assertSee('Cara Kerja');
+        $response->assertSee('Simulasi tampilan, data contoh');
+        $response->assertSee('Miskomunikasi di loket');
+        $response->assertSee('Cara kerja: Siapa melakukan apa');
+        $response->assertSee('Segera hadir');
+        $response->assertSee('Mengelola data rumah sakit, akun petugas, pendamping, dan pasien, serta Frasa Cepat.');
+        $response->assertSee('Mendaftar sendiri; mengelola data pasien dan profil komunikasinya; membuatkan akun pasien; membuat kunjungan; mengajukan permintaan layanan; ikut chat.');
+        $response->assertSee('Masuk dengan akun; melihat kunjungannya; mengajukan, mengubah, atau membatalkan permintaan layanan sendiri; ikut chat.');
+        $response->assertSee('Akun dibuat admin; melihat profil komunikasi pasien; memproses dan menyelesaikan permintaan layanan; ikut chat.');
+        $response->assertSee('Alur 3 langkah layanan');
+        $response->assertSee('Siapkan profil komunikasi');
+        $response->assertSee('Ajukan kunjungan dan layanan');
+        $response->assertSee('Komunikasi tertulis di rumah sakit');
+        $response->assertSee('Demo Frasa Cepat mini');
+        $response->assertSee('Simulasi tampilan');
+        $response->assertSee('Komitmen aksesibilitas');
+        $response->assertDontSee('RS terdekat');
+        $response->assertDontSee('sensitivitas suara');
+        $response->assertDontSee('sensitivitas cahaya');
+        $response->assertDontSee('pesan baru');
+    }
 }
