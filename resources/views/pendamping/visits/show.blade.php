@@ -3,20 +3,23 @@
 
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h1 class="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">
+            <h1 class="app-heading text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
                 Detail Kunjungan
             </h1>
             <a
                 href="{{ route('pendamping.kunjungan.index') }}"
-                class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 bg-white border-2 border-slate-700 text-slate-900 text-base font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
             >
-                Kembali ke Daftar
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Kembali ke Daftar</span>
             </a>
         </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @if (session('status'))
                 <x-alert-banner type="status" :message="session('status')" />
             @endif
@@ -27,33 +30,75 @@
 
             @if (($newMessageCount ?? 0) > 0)
                 <x-alert-banner type="warning">
-                    Ada {{ $newMessageCount }} pesan baru dalam percakapan ini. Lihat bagian percakapan di bawah.
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <span>Ada {{ $newMessageCount }} pesan baru dalam percakapan ini.</span>
+                        <a
+                            href="#percakapan-tertulis"
+                            class="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-[#115E59] text-white text-base font-semibold hover:bg-[#0F4F4B] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 shrink-0"
+                        >
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            </svg>
+                            <span>Lompat ke Percakapan</span>
+                        </a>
+                    </div>
                 </x-alert-banner>
             @endif
 
-            <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-5">
+            {{-- Navigasi lompat cepat agar mudah di layar 360px --}}
+            <nav aria-label="Lompat cepat di halaman kunjungan" class="flex flex-wrap gap-2">
+                <a
+                    href="#ringkasan-kunjungan"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <span>Ringkasan</span>
+                </a>
+                <a
+                    href="#profil-komunikasi"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <span>Profil Komunikasi</span>
+                </a>
+                <a
+                    href="#permintaan-layanan"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <span>Layanan</span>
+                </a>
+                <a
+                    href="#percakapan-tertulis"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-[#115E59] text-white text-base font-semibold hover:bg-[#0F4F4B] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5m-7 5l-3 2V5a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2H6z" />
+                    </svg>
+                    <span>Chat &amp; Frasa Cepat</span>
+                </a>
+            </nav>
+
+            <section id="ringkasan-kunjungan" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div class="space-y-1">
                         <p class="text-base font-medium text-slate-600">Pasien</p>
-                        <h2 class="text-2xl font-semibold text-slate-900">{{ $visit->patient->name }}</h2>
+                        <h2 class="text-2xl font-bold text-slate-900">{{ $visit->patient->name }}</h2>
                     </div>
                     <x-status-badge :status="$visit->status" :label="$visit->statusLabel()" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1">
+                    <div class="bg-[#FAFAF8] border border-[#E2E8F0] rounded-xl p-4 space-y-1">
                         <p class="text-base font-medium text-slate-600">Rumah sakit</p>
                         <p class="text-lg font-semibold text-slate-900">
                             {{ $visit->hospital->name }} ({{ $visit->hospital->city }})
                         </p>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1">
+                    <div class="bg-[#FAFAF8] border border-[#E2E8F0] rounded-xl p-4 space-y-1">
                         <p class="text-base font-medium text-slate-600">Poli atau layanan</p>
                         <p class="text-lg font-semibold text-slate-900">{{ $visit->department ?: '-' }}</p>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1 sm:col-span-2">
+                    <div class="bg-[#FAFAF8] border border-[#E2E8F0] rounded-xl p-4 space-y-1 sm:col-span-2">
                         <p class="text-base font-medium text-slate-600">Jadwal kunjungan</p>
                         <p class="text-lg font-semibold text-slate-900 tabular-nums">
                             {{ $visit->scheduled_at->format('d-m-Y H:i') }}
@@ -61,7 +106,7 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1">
+                <div class="bg-[#FAFAF8] border border-[#E2E8F0] rounded-xl p-4 space-y-1">
                     <p class="text-base font-medium text-slate-600">Catatan singkat</p>
                     <p class="text-lg text-slate-900 leading-relaxed whitespace-pre-line">
                         {{ $visit->notes ?: 'Tidak ada catatan.' }}
@@ -69,44 +114,53 @@
                 </div>
 
                 @if ($visit->canBeModifiedByCaregiver())
-                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-4 pt-2">
                         <a
                             href="{{ route('pendamping.kunjungan.edit', $visit) }}"
-                            class="inline-flex items-center justify-center min-h-[52px] px-6 py-3 bg-teal-700 text-white text-lg font-semibold rounded-lg hover:bg-teal-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                            class="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 bg-[#115E59] text-white text-base font-semibold rounded-lg hover:bg-[#0F4F4B] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
                         >
-                            Ubah Kunjungan
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>Ubah Kunjungan</span>
                         </a>
 
-                        <form
-                            method="POST"
-                            action="{{ route('pendamping.kunjungan.cancel', $visit) }}"
-                            onsubmit="return confirm('Batalkan kunjungan ini?');"
-                        >
-                            @csrf
-                            @method('PATCH')
-                            <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
-                                Batalkan Kunjungan
-                            </x-danger-button>
-                        </form>
+                        <x-confirm-action
+                            :action="route('pendamping.kunjungan.cancel', $visit)"
+                            method="PATCH"
+                            button-text="Batalkan Kunjungan"
+                            confirm-title="Batalkan Kunjungan Ini?"
+                            confirm-message="Kunjungan yang dibatalkan tidak lagi bisa digunakan untuk mengirim pesan atau layanan baru."
+                            confirm-label="Ya, Batalkan Kunjungan"
+                            button-class="w-full sm:w-auto min-h-[52px] px-6 py-3"
+                        />
                     </div>
                 @endif
                 @can('delete', $visit)
-                    <form
-                        method="POST"
-                        action="{{ route('pendamping.kunjungan.destroy', $visit) }}"
-                        onsubmit="return confirm('Hapus kunjungan ini secara permanen?');"
-                    >
-                        @csrf
-                        @method('DELETE')
-                        <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
-                            Hapus Kunjungan
-                        </x-danger-button>
-                    </form>
+                    <div class="pt-1">
+                        <x-confirm-action
+                            :action="route('pendamping.kunjungan.destroy', $visit)"
+                            method="DELETE"
+                            button-text="Hapus Kunjungan"
+                            confirm-title="Hapus Kunjungan Secara Permanen?"
+                            confirm-message="Data kunjungan ini beserta permintaan layanan dan percakapannya akan dihapus permanen."
+                            confirm-label="Ya, Hapus Permanen"
+                            button-class="w-full sm:w-auto min-h-[52px] px-6 py-3"
+                        />
+                    </div>
                 @endcan
             </section>
 
-            <section class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm space-y-5">
-                <h2 class="text-xl font-semibold text-slate-900">
+            {{-- Kartu Profil Komunikasi Siap-Tunjuk --}}
+            <x-communication-profile-card
+                id="profil-komunikasi"
+                :profile="$visit->patient->communicationProfile"
+                :patient-name="$visit->patient->name"
+                title="Profil Komunikasi Pasien"
+            />
+
+            <section id="permintaan-layanan" class="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
+                <h2 class="text-xl font-bold text-slate-900">
                     Permintaan Layanan Pendukung
                 </h2>
 
@@ -117,9 +171,9 @@
                 @else
                     <div class="space-y-4">
                         @foreach ($visit->serviceRequests as $serviceRequest)
-                            <div class="border border-slate-300 bg-slate-50 rounded-xl p-4 space-y-3">
+                            <div class="border border-slate-300 bg-[#FAFAF8] rounded-xl p-4 space-y-3">
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                    <p class="text-lg font-semibold text-slate-900">
+                                    <p class="text-lg font-bold text-slate-900">
                                         {{ $serviceRequest->typeLabel() }}
                                     </p>
                                     <x-status-badge :status="$serviceRequest->status" :label="$serviceRequest->statusLabel()" />
@@ -131,27 +185,30 @@
                                     </p>
                                 @endif
 
-                                @can('update', $serviceRequest)
-                                    <a
-                                        href="{{ route('pendamping.layanan.edit', $serviceRequest) }}"
-                                        class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
-                                    >
-                                        Ubah Permintaan
-                                    </a>
-                                @endcan
-                                @if ($serviceRequest->canBeCancelledByCaregiver())
-                                    <form
-                                        method="POST"
-                                        action="{{ route('pendamping.layanan.cancel', $serviceRequest) }}"
-                                        onsubmit="return confirm('Batalkan permintaan layanan ini?');"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-                                        <x-danger-button class="min-h-[48px] px-5 py-2.5">
-                                            Batalkan Permintaan
-                                        </x-danger-button>
-                                    </form>
-                                @endif
+                                <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
+                                    @can('update', $serviceRequest)
+                                        <a
+                                            href="{{ route('pendamping.layanan.edit', $serviceRequest) }}"
+                                            class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 bg-white border-2 border-slate-700 text-slate-900 text-base font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
+                                        >
+                                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            <span>Ubah Permintaan</span>
+                                        </a>
+                                    @endcan
+                                    @if ($serviceRequest->canBeCancelledByCaregiver())
+                                        <x-confirm-action
+                                            :action="route('pendamping.layanan.cancel', $serviceRequest)"
+                                            method="PATCH"
+                                            button-text="Batalkan Permintaan"
+                                            confirm-title="Batalkan Permintaan Layanan?"
+                                            confirm-message="Permintaan layanan {{ $serviceRequest->typeLabel() }} akan dibatalkan."
+                                            confirm-label="Ya, Batalkan"
+                                            button-class="w-full sm:w-auto min-h-[48px] px-5 py-2.5"
+                                        />
+                                    @endif
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -163,7 +220,7 @@
                     <form method="POST" action="{{ route('pendamping.kunjungan.layanan.store', $visit) }}" class="space-y-4">
                         @csrf
 
-                        <h3 class="text-xl font-semibold text-slate-900">
+                        <h3 class="text-xl font-bold text-slate-900">
                             Ajukan Permintaan Layanan Baru
                         </h3>
 
@@ -173,7 +230,7 @@
                                 id="type"
                                 name="type"
                                 required
-                                class="mt-2 block w-full min-h-[48px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white focus:border-teal-700 focus:ring-2 focus:ring-teal-600"
+                                class="mt-2 block w-full min-h-[48px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white focus:border-[#115E59] focus:ring-2 focus:ring-[#115E59]"
                             >
                                 <option value="">-- Pilih layanan --</option>
                                 @foreach (\App\Models\ServiceRequest::TYPES as $value => $label)
@@ -191,14 +248,17 @@
                                 id="service_notes"
                                 name="notes"
                                 rows="3"
-                                class="mt-2 block w-full min-h-[108px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white placeholder:text-slate-500 focus:border-teal-700 focus:ring-2 focus:ring-teal-600"
+                                class="mt-2 block w-full min-h-[108px] text-lg px-4 py-3 border-2 border-slate-500 rounded-lg shadow-sm text-slate-900 bg-white placeholder:text-slate-500 focus:border-[#115E59] focus:ring-2 focus:ring-[#115E59]"
                                 placeholder="Contoh: Mohon pendampingan mulai dari loket pendaftaran."
                             >{{ old('notes') }}</textarea>
                             <x-input-error :messages="$errors->get('notes')" class="mt-2" />
                         </div>
 
-                        <x-primary-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
-                            Ajukan Permintaan Layanan
+                        <x-primary-button class="w-full sm:w-auto min-h-[52px] px-6 py-3 gap-2">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                            </svg>
+                            <span>Ajukan Permintaan Layanan</span>
                         </x-primary-button>
                     </form>
                 @endif

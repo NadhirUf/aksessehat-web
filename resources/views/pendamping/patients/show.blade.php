@@ -8,9 +8,12 @@
             </h1>
             <a
                 href="{{ route('pendamping.pasien.index') }}"
-                class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 bg-white border-2 border-slate-700 text-slate-900 text-lg font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 bg-white border-2 border-slate-700 text-slate-900 text-base font-semibold rounded-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
             >
-                Kembali ke Daftar
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Kembali ke Daftar</span>
             </a>
         </div>
     </x-slot>
@@ -43,22 +46,23 @@
                 <div class="flex flex-col sm:flex-row gap-4 pt-2">
                     <a
                         href="{{ route('pendamping.pasien.edit', $patient) }}"
-                        class="inline-flex items-center justify-center min-h-[52px] px-6 py-3 bg-teal-700 text-white text-lg font-semibold rounded-lg hover:bg-teal-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors duration-150"
+                        class="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 bg-[#115E59] text-white text-base font-semibold rounded-lg hover:bg-[#0F4F4B] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2 transition-colors duration-150"
                     >
-                        Ubah Data
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span>Ubah Data</span>
                     </a>
 
-                    <form
-                        method="POST"
-                        action="{{ route('pendamping.pasien.destroy', $patient) }}"
-                        onsubmit="return confirm('Hapus data pasien ini?');"
-                    >
-                        @csrf
-                        @method('DELETE')
-                        <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
-                            Hapus Pasien
-                        </x-danger-button>
-                    </form>
+                    <x-confirm-action
+                        :action="route('pendamping.pasien.destroy', $patient)"
+                        method="DELETE"
+                        button-text="Hapus Pasien"
+                        confirm-title="Hapus Data Pasien?"
+                        confirm-message="Data pasien ini beserta riwayat terkait akan dihapus. Tindakan ini tidak dapat dibatalkan."
+                        confirm-label="Ya, Hapus Pasien"
+                        button-class="w-full sm:w-auto min-h-[52px] px-6 py-3"
+                    />
                 </div>
             </section>
 
@@ -123,17 +127,15 @@
 
                     <hr class="border-slate-200">
 
-                    <form
-                        method="POST"
-                        action="{{ route('pendamping.pasien.akun.destroy', $patient) }}"
-                        onsubmit="return confirm('Hapus akun login pasien ini? Data pasien tetap tersimpan.');"
-                    >
-                        @csrf
-                        @method('DELETE')
-                        <x-danger-button class="w-full sm:w-auto min-h-[52px] px-6 py-3">
-                            Hapus Akun Pasien
-                        </x-danger-button>
-                    </form>
+                    <x-confirm-action
+                        :action="route('pendamping.pasien.akun.destroy', $patient)"
+                        method="DELETE"
+                        button-text="Hapus Akun Pasien"
+                        confirm-title="Hapus Akun Login Pasien?"
+                        confirm-message="Akun login pasien ini akan dihapus, sedangkan data profil pasien tetap tersimpan."
+                        confirm-label="Ya, Hapus Akun"
+                        button-class="w-full sm:w-auto min-h-[52px] px-6 py-3"
+                    />
                 @else
                     <p class="text-lg text-slate-700 leading-relaxed">
                         Pasien belum memiliki akun login. Buat akun agar pasien bisa membaca pesan dan mengirim frasa cepat sendiri.
