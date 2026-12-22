@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Pendamping;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PatientRequest;
+use App\Http\Requests\Pendamping\PatientRequest;
+use App\Http\Requests\Pendamping\StorePatientRequest;
+use App\Http\Requests\Pendamping\UpdatePatientRequest;
 use App\Models\Patient;
-use App\Support\CommunicationOptions;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,13 +19,11 @@ class PatientController extends Controller
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $userId = $request->user()->id;
-
-        $patients = Patient::query()
+        $patients = $request->user()
+            ->patients()
             ->with('communicationProfile')
-            ->whereHas('caregivers', fn ($query) => $query->where('users.id', $userId))
-            ->orderBy('name')
-            ->paginate(10);
+            ->latest('patients.created_at')
+            ->get();
 
         return view('pendamping.patients.index', compact('patients'));
     }
@@ -37,36 +35,37 @@ class PatientController extends Controller
         return view('pendamping.patients.create');
     }
 
-    public function store(PatientRequest $request): RedirectResponse
+    public function store(StorePatientRequest $request): RedirectResponse
     {
         Gate::authorize('create', Patient::class);
 
-        $user = $request->user();
-
-        $patient = DB::transaction(function () use ($request, $user) {
-            $patient = new Patient($request->patientData());
-            $patient->created_by = $user->id;
+        $patient = DB::transaction(function () use ($request): Patient {
+            $patient = new Patient([
+                'name' => $request->validated('name'),
+                'birth_date' => $request->validated('birth_date'),
+            ]);
+            $patient->created_by = $request->user()->id;
             $patient->save();
 
-            $patient->caregivers()->attach($user->id);
-            $patient->communicationProfile()->create($request->profileData());
+            $patient->caregivers()->syncWithoutDetaching([$request->user()->id]);
+
+            $patient->communicationProfile()->create($this->profilePayload($request));
 
             return $patient;
         });
 
         return redirect()
-            ->route('pendamping.patients.show', $patient)
-            ->with('status', 'Data pasien sudah disimpan.');
+            ->route('pendamping.pasien.show', $patient)
+            ->with('status', 'Data pasien berhasil ditambahkan.');
     }
 
     public function show(Patient $patient): View
     {
         Gate::authorize('view', $patient);
 
-        $patient->load('communicationProfile');
-        $visits = $patient->visits()->with('hospital')->latest('scheduled_at')->get();
+        $patient->load(['communicationProfile', 'account']);
 
-        return view('pendamping.patients.show', compact('patient', 'visits'));
+        return view('pendamping.patients.show', compact('patient'));
     }
 
     public function edit(Patient $patient): View
@@ -78,35 +77,49 @@ class PatientController extends Controller
         return view('pendamping.patients.edit', compact('patient'));
     }
 
-    public function update(PatientRequest $request, Patient $patient): RedirectResponse
+    public function update(UpdatePatientRequest $request, Patient $patient): RedirectResponse
     {
         Gate::authorize('update', $patient);
 
-        DB::transaction(function () use ($request, $patient) {
-            $patient->update($request->patientData());
-            $patient->communicationProfile()->updateOrCreate([], $request->profileData());
+        DB::transaction(function () use ($request, $patient): void {
+            $patient->update([
+                'name' => $request->validated('name'),
+                'birth_date' => $request->validated('birth_date'),
+            ]);
+
+            $patient->communicationProfile()->updateOrCreate(
+                [],
+                $this->profilePayload($request)
+            );
         });
 
         return redirect()
-            ->route('pendamping.patients.show', $patient)
-            ->with('status', 'Data pasien sudah diubah.');
+            ->route('pendamping.pasien.show', $patient)
+            ->with('status', 'Data pasien berhasil diperbarui.');
     }
 
     public function destroy(Patient $patient): RedirectResponse
     {
         Gate::authorize('delete', $patient);
 
-        try {
-            $patient->delete();
-        } catch (QueryException $e) {
-            // Misalnya pasien masih punya data kunjungan.
-            return redirect()
-                ->route('pendamping.patients.show', $patient)
-                ->with('error', 'Pasien ini belum bisa dihapus karena masih punya data kunjungan.');
-        }
+        $patient->delete();
 
         return redirect()
-            ->route('pendamping.patients.index')
-            ->with('status', 'Data pasien sudah dihapus.');
+            ->route('pendamping.pasien.index')
+            ->with('status', 'Data pasien berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function profilePayload(PatientRequest $request): array
+    {
+        return [
+            'disability_types' => array_values($request->validated('disability_types', [])),
+            'preferred_methods' => array_values($request->validated('preferred_methods', [])),
+            'needs_interpreter' => $request->boolean('needs_interpreter'),
+            'needs_companion' => $request->boolean('needs_companion'),
+            'notes' => $request->validated('notes'),
+        ];
     }
 }

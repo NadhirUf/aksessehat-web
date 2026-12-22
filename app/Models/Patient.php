@@ -22,6 +22,11 @@ class Patient extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function caregivers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'caregiver_links')->withTimestamps();
