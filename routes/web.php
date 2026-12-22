@@ -32,3 +32,4 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 require __DIR__.'/auth.php';
 require __DIR__.'/pendamping.php';
+require __DIR__.'/petugas.php';
