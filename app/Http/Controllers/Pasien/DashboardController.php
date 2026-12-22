@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         Gate::authorize('pasien.visit.viewAny');
 
-        $patient = $request->user()->patientProfile;
+        $patient = $request->user()->patientProfile?->load('communicationProfile');
 
         $scheduledCount = $patient
             ? $patient->visits()->where('status', Visit::STATUS_TERJADWAL)->count()
@@ -28,10 +28,22 @@ class DashboardController extends Controller
                 ->count()
             : 0;
 
+        $upcomingVisits = $patient
+            ? $patient->visits()
+                ->where('status', Visit::STATUS_TERJADWAL)
+                ->withUnreadFor($request->user())
+                ->with(['hospital', 'serviceRequests'])
+                ->orderBy('scheduled_at')
+                ->limit(3)
+                ->get()
+            : collect();
+
         return view('pasien.dashboard', [
             'hasPatientProfile' => $patient !== null,
+            'patient' => $patient,
             'scheduledCount' => $scheduledCount,
             'unreadCount' => $unreadCount,
+            'upcomingVisits' => $upcomingVisits,
         ]);
     }
 }
