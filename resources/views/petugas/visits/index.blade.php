@@ -65,7 +65,7 @@
                                 :visit="$visit"
                                 :show-url="route('petugas.kunjungan.show', $visit)"
                                 :show-hospital="false"
-                                show-label="Buka Profil &amp; Layanan"
+                                show-label="Buka Profil & Layanan"
                                 :request-summary="'Permintaan layanan menunggu: ' . $visit->pending_service_requests_count"
                             />
                         @endforeach

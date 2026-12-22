@@ -108,9 +108,7 @@
 
                 <div class="bg-[#FAFAF8] border border-[#E2E8F0] rounded-xl p-4 space-y-1">
                     <p class="text-base font-medium text-slate-600">Catatan singkat</p>
-                    <p class="text-lg text-slate-900 leading-relaxed whitespace-pre-line">
-                        {{ $visit->notes ?: 'Tidak ada catatan.' }}
-                    </p>
+                    <p class="text-lg text-slate-900 leading-relaxed whitespace-pre-line">{{ $visit->notes ?: 'Tidak ada catatan.' }}</p>
                 </div>
 
                 @if ($visit->canBeModifiedByCaregiver())

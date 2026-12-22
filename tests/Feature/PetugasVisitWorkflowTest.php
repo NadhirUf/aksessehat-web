@@ -43,12 +43,16 @@ class PetugasVisitWorkflowTest extends TestCase
             ->get(route('petugas.dashboard'))
             ->assertOk()
             ->assertSee('Kunjungan Terjadwal Hari Ini')
-            ->assertSee('1');
+            ->assertSee('1')
+            ->assertSee('Buka Profil & Layanan')
+            ->assertDontSee('&amp;amp;', false);
 
         $this->actingAs($petugasA)
             ->get(route('petugas.kunjungan.index'))
             ->assertOk()
             ->assertSee('Pasien RS Alpha')
+            ->assertSee('Buka Profil & Layanan')
+            ->assertDontSee('&amp;amp;', false)
             ->assertDontSee('Pasien RS Beta');
 
         $this->actingAs($petugasA)
