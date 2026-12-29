@@ -152,6 +152,46 @@ class PendampingMessageTest extends TestCase
         $this->assertDatabaseCount('messages', 1);
     }
 
+    public function test_two_way_conversation_between_petugas_and_pendamping(): void
+    {
+        $hospital = $this->createHospital('RS Fiktif Dua Arah');
+        $petugas = User::factory()->create([
+            'role' => 'petugas',
+            'name' => 'Petugas Rina',
+            'hospital_id' => $hospital->id,
+        ]);
+        $pendamping = User::factory()->create([
+            'role' => 'pendamping',
+            'name' => 'Pendamping Budi',
+        ]);
+        $patient = $this->createPatientFor($pendamping, 'Pasien Dua Arah');
+        $visit = $this->createVisit($patient, $hospital);
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.kunjungan.pesan.store', $visit), [
+                'body' => 'Silakan menuju loket 3.',
+            ])
+            ->assertRedirect(route('petugas.kunjungan.show', $visit));
+
+        $this->actingAs($pendamping)
+            ->get(route('pendamping.kunjungan.show', $visit))
+            ->assertOk()
+            ->assertSee('Silakan menuju loket 3.')
+            ->assertSee('Petugas — Petugas Rina');
+
+        $this->actingAs($pendamping)
+            ->post(route('pendamping.kunjungan.pesan.store', $visit), [
+                'body' => 'Baik, kami segera ke loket 3.',
+            ])
+            ->assertRedirect(route('pendamping.kunjungan.show', $visit));
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.kunjungan.show', $visit))
+            ->assertOk()
+            ->assertSee('Baik, kami segera ke loket 3.')
+            ->assertSee('Pendamping Budi');
+    }
+
     public function test_admin_and_petugas_receive_403_on_pendamping_message_route(): void
     {
         $hospital = $this->createHospital('RS Fiktif Larang');

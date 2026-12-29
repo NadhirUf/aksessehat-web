@@ -60,8 +60,9 @@ class VisitController extends Controller
         Gate::authorize('view', $visit);
 
         $visit->load([
-            'patient',
-            'hospital',
+            'patient.caregivers',
+            'patient.communicationProfile',
+            'hospital.facilities',
             'serviceRequests' => fn ($query) => $query->with('handler')->latest(),
             'messages' => fn ($query) => $query->with('user')->oldest('created_at')->orderBy('id'),
         ]);
@@ -123,7 +124,7 @@ class VisitController extends Controller
     {
         return [
             'patients' => $user->patients()->orderBy('name')->get(),
-            'hospitals' => Hospital::query()->orderBy('name')->get(),
+            'hospitals' => Hospital::query()->with('facilities')->orderBy('name')->get(),
         ];
     }
 
@@ -135,6 +136,9 @@ class VisitController extends Controller
         return [
             'hospital_id' => $request->validated('hospital_id'),
             'department' => $request->validated('department'),
+            'doctor_name' => $request->validated('doctor_name'),
+            'room_name' => $request->validated('room_name'),
+            'guarantor' => $request->validated('guarantor') ?: 'Umum / Mandiri',
             'scheduled_at' => $request->validated('scheduled_at'),
             'notes' => $request->validated('notes'),
         ];

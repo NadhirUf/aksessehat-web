@@ -1,0 +1,1 @@
+@include('tickets.layout', ['title' => 'Layar Antrean Visual — ' . $hospital->name, 'slot' => new \Illuminate\Support\HtmlString(view('tickets._queue-board-body', compact('hospital', 'calledVisits', 'visits'))->render())])
