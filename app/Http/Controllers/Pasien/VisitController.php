@@ -42,7 +42,8 @@ class VisitController extends Controller
 
         $visit->load([
             'patient.communicationProfile',
-            'hospital',
+            'patient.caregivers',
+            'hospital.facilities',
             'serviceRequests' => fn ($query) => $query->with('handler')->latest(),
             'messages' => fn ($query) => $query->with(['user', 'phraseTemplate'])->oldest('created_at')->orderBy('id'),
         ]);

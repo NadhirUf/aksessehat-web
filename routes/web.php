@@ -17,12 +17,18 @@ use App\Http\Controllers\Pendamping\PatientController;
 use App\Http\Controllers\Pendamping\ServiceRequestController;
 use App\Http\Controllers\Pendamping\VisitController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QueueDisplayController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/tiket/{qrToken}', [TicketController::class, 'show'])->name('ticket.show');
+Route::get('/tiket/{qrToken}/panduan', [TicketController::class, 'guide'])->name('ticket.guide');
+Route::get('/antrean/{hospital}', [QueueDisplayController::class, 'show'])->name('queue.board');
 
 Route::get('/dashboard', function (Request $request) {
     return redirect()->route($request->user()->dashboardRoute());

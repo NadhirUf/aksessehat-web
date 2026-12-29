@@ -54,7 +54,13 @@ class UserSeeder extends Seeder
             $firstHospital,
             'Poli Umum',
             now()->addDay()->setTime(9, 0),
-            'Kunjungan contoh besok.'
+            'Kunjungan contoh besok.',
+            [
+                'doctor_name' => 'dr. Rina Kusuma, Sp.PD',
+                'room_name' => 'Ruang Poli Umum 2 (Lantai 1)',
+                'guarantor' => 'BPJS Kesehatan',
+                'companion_staff_name' => 'Petugas Contoh (JBI)',
+            ]
         );
         $this->seedInterpreterRequest($visitTomorrow);
 
@@ -63,7 +69,13 @@ class UserSeeder extends Seeder
             $firstHospital,
             'Poli THT',
             now()->addDays(2)->setTime(10, 0),
-            'Kunjungan contoh lusa.'
+            'Kunjungan contoh lusa.',
+            [
+                'doctor_name' => 'dr. Hendra Wijaya, Sp.THT-KL',
+                'room_name' => 'Ruang Poli THT 1 (Lantai 2)',
+                'guarantor' => 'BPJS Kesehatan',
+                'companion_staff_name' => 'Petugas Contoh',
+            ]
         );
         $this->seedInterpreterRequest($visitDayAfter);
 
@@ -73,7 +85,12 @@ class UserSeeder extends Seeder
             $otherHospital,
             'Poli Mata',
             now()->addDays(3)->setTime(11, 0),
-            'Kunjungan contoh di RS lain.'
+            'Kunjungan contoh di RS lain.',
+            [
+                'doctor_name' => 'dr. Sari Pratama, Sp.M',
+                'room_name' => 'Ruang Poli Mata 3 (Lantai 1)',
+                'guarantor' => 'Umum / Mandiri',
+            ]
         );
     }
 
@@ -92,12 +109,16 @@ class UserSeeder extends Seeder
         return $user;
     }
 
+    /**
+     * @param array<string, string|null> $extra
+     */
     private function seedVisit(
         Patient $patient,
         Hospital $hospital,
         string $department,
         Carbon $scheduledAt,
-        string $notes
+        string $notes,
+        array $extra = []
     ): Visit {
         $visit = Visit::query()
             ->where('patient_id', $patient->id)
@@ -114,6 +135,7 @@ class UserSeeder extends Seeder
                 'scheduled_at' => $scheduledAt,
                 'status' => Visit::STATUS_TERJADWAL,
                 'notes' => $notes,
+                ...$extra,
             ])->save();
 
             return $visit;
@@ -122,6 +144,10 @@ class UserSeeder extends Seeder
         $visit->forceFill([
             'scheduled_at' => $scheduledAt,
             'notes' => $notes,
+            'doctor_name' => $visit->doctor_name ?: ($extra['doctor_name'] ?? null),
+            'room_name' => $visit->room_name ?: ($extra['room_name'] ?? null),
+            'guarantor' => $visit->guarantor ?: ($extra['guarantor'] ?? 'Umum / Mandiri'),
+            'companion_staff_name' => $visit->companion_staff_name ?: ($extra['companion_staff_name'] ?? null),
         ])->save();
 
         return $visit;

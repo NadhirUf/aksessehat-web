@@ -55,7 +55,7 @@ class WelcomePageTest extends TestCase
         $response->assertSee('Simulasi tampilan, data contoh');
         $response->assertSee('Miskomunikasi di loket');
         $response->assertSee('Cara kerja: Siapa melakukan apa');
-        $response->assertSee('Segera hadir');
+        $response->assertDontSee('Segera hadir');
         $response->assertSee('Mengelola data rumah sakit, akun petugas, pendamping, dan pasien, serta Frasa Cepat.');
         $response->assertSee('Mendaftar sendiri; mengelola data pasien dan profil komunikasinya; membuatkan akun pasien; membuat kunjungan; mengajukan permintaan layanan; ikut chat.');
         $response->assertSee('Masuk dengan akun; melihat kunjungannya; mengajukan, mengubah, atau membatalkan permintaan layanan sendiri; ikut chat.');

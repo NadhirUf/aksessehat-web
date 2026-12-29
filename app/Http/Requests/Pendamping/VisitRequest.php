@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Pendamping;
 
+use App\Models\Visit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,6 +22,9 @@ abstract class VisitRequest extends FormRequest
             ],
             'hospital_id' => ['required', 'integer', Rule::exists('hospitals', 'id')],
             'department' => ['required', 'string', 'max:255'],
+            'doctor_name' => ['nullable', 'string', 'max:255'],
+            'room_name' => ['nullable', 'string', 'max:255'],
+            'guarantor' => ['nullable', 'string', Rule::in(array_keys(Visit::GUARANTORS))],
             'scheduled_at' => ['required', 'date', 'after:now'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
@@ -41,6 +45,9 @@ abstract class VisitRequest extends FormRequest
             'department.required' => 'Poli atau layanan wajib diisi.',
             'department.string' => 'Poli atau layanan harus berupa teks.',
             'department.max' => 'Poli atau layanan maksimal 255 karakter.',
+            'doctor_name.max' => 'Nama dokter maksimal 255 karakter.',
+            'room_name.max' => 'Nama ruangan maksimal 255 karakter.',
+            'guarantor.in' => 'Pilihan penjamin tidak valid.',
             'scheduled_at.required' => 'Jadwal kunjungan wajib diisi.',
             'scheduled_at.date' => 'Format jadwal kunjungan tidak valid.',
             'scheduled_at.after' => 'Jadwal kunjungan tidak boleh di masa lalu.',

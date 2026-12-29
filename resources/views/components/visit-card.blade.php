@@ -34,6 +34,11 @@
             <p class="text-lg text-slate-700 tabular-nums">
                 Jadwal: {{ $visit->scheduled_at->format('d-m-Y H:i') }}
             </p>
+            @if ($visit->booking_code)
+                <p class="text-base font-semibold text-[#115E59] tabular-nums">
+                    No. Antrian: {{ $visit->queue_number ?? '-' }} ({{ $visit->booking_code }}) — {{ $visit->queueLabel() }}
+                </p>
+            @endif
         </div>
 
         <x-status-badge :status="$visit->status" :label="$visit->statusLabel()" />

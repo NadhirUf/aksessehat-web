@@ -34,6 +34,16 @@
                             Frasa Cepat
                         </x-nav-link>
                     @endif
+                    @if (Auth::user()->role === 'petugas')
+                        <x-nav-link :href="route('petugas.kunjungan.index')" :active="request()->routeIs('petugas.kunjungan.*')">
+                            Kunjungan RS
+                        </x-nav-link>
+                        @if (Auth::user()->hospital_id)
+                            <x-nav-link :href="route('queue.board', Auth::user()->hospital_id)" :active="request()->routeIs('queue.board')">
+                                Layar Antrean
+                            </x-nav-link>
+                        @endif
+                    @endif
                     @if (Auth::user()->role === 'pendamping')
                         <x-nav-link :href="route('pendamping.pasien.index')" :active="request()->routeIs('pendamping.pasien.*')">
                             Pasien Saya
@@ -157,6 +167,16 @@
                 <x-responsive-nav-link :href="route('admin.frasa.index')" :active="request()->routeIs('admin.frasa.*')">
                     Frasa Cepat
                 </x-responsive-nav-link>
+            @endif
+            @if (Auth::user()->role === 'petugas')
+                <x-responsive-nav-link :href="route('petugas.kunjungan.index')" :active="request()->routeIs('petugas.kunjungan.*')">
+                    Kunjungan RS
+                </x-responsive-nav-link>
+                @if (Auth::user()->hospital_id)
+                    <x-responsive-nav-link :href="route('queue.board', Auth::user()->hospital_id)" :active="request()->routeIs('queue.board')">
+                        Layar Antrean
+                    </x-responsive-nav-link>
+                @endif
             @endif
             @if (Auth::user()->role === 'pendamping')
                 <x-responsive-nav-link :href="route('pendamping.pasien.index')" :active="request()->routeIs('pendamping.pasien.*')">

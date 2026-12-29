@@ -50,6 +50,18 @@
                     <span>Ringkasan</span>
                 </a>
                 <a
+                    href="#tiket-antrian-heading-{{ $visit->id }}"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <span>Tiket QR</span>
+                </a>
+                <a
+                    href="#pemilih-keluhan"
+                    class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
+                >
+                    <span>Pilih Rasa Sakit</span>
+                </a>
+                <a
                     href="#profil-komunikasi"
                     class="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#115E59] focus-visible:ring-offset-2"
                 >
@@ -104,6 +116,18 @@
                     </div>
                 @endif
             </section>
+
+            <!-- Tiket Pendaftaran & QR Antrian -->
+            <x-visit-ticket-card :visit="$visit" />
+
+            <!-- Pemilih Rasa Sakit Visual -->
+            <x-pain-selector
+                :visit="$visit"
+                :action="route('pasien.kunjungan.pesan.store', $visit)"
+                :can-send="$visit->status === \App\Models\Visit::STATUS_TERJADWAL"
+                :profile="$visit->patient->communicationProfile"
+                :patient-name="$visit->patient->name"
+            />
 
             <!-- Profil Komunikasi (Siap-Tunjuk) -->
             <x-communication-profile-card

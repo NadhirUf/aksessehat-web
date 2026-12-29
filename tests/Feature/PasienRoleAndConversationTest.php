@@ -306,6 +306,11 @@ class PasienRoleAndConversationTest extends TestCase
     {
         $hospital = $this->createHospital('RS Tiga Arah');
         $admin = User::factory()->create(['role' => 'admin']);
+        $petugas = User::factory()->create([
+            'role' => 'petugas',
+            'name' => 'Rina Petugas',
+            'hospital_id' => $hospital->id,
+        ]);
         $pendamping = User::factory()->create([
             'role' => 'pendamping',
             'name' => 'Budi Pendamping',
@@ -327,6 +332,9 @@ class PasienRoleAndConversationTest extends TestCase
         $this->actingAs($pendamping)->post(route('pendamping.kunjungan.pesan.store', $visit), [
             'body' => 'Pesan dari pendamping.',
         ]);
+        $this->actingAs($petugas)->post(route('petugas.kunjungan.pesan.store', $visit), [
+            'body' => 'Pesan dari petugas.',
+        ]);
 
         // Pasien melihat: Anda, Pendamping — Budi Pendamping, Petugas — Rina Petugas
         $this->actingAs($pasienUser)
@@ -334,8 +342,10 @@ class PasienRoleAndConversationTest extends TestCase
             ->assertOk()
             ->assertSee('Pesan dari pasien.')
             ->assertSee('Pesan dari pendamping.')
+            ->assertSee('Pesan dari petugas.')
             ->assertSee('Anda')
-            ->assertSee('Pendamping — Budi Pendamping');
+            ->assertSee('Pendamping — Budi Pendamping')
+            ->assertSee('Petugas — Rina Petugas');
 
         // Pendamping melihat: Anda, Pasien — Sari Pasien, Petugas — Rina Petugas
         $this->actingAs($pendamping)
@@ -343,8 +353,21 @@ class PasienRoleAndConversationTest extends TestCase
             ->assertOk()
             ->assertSee('Pesan dari pasien.')
             ->assertSee('Pesan dari pendamping.')
+            ->assertSee('Pesan dari petugas.')
             ->assertSee('Anda')
-            ->assertSee('Pasien — Sari Pasien');
+            ->assertSee('Pasien — Sari Pasien')
+            ->assertSee('Petugas — Rina Petugas');
+
+        // Petugas melihat: Anda, Pasien — Sari Pasien, Pendamping — Budi Pendamping
+        $this->actingAs($petugas)
+            ->get(route('petugas.kunjungan.show', $visit))
+            ->assertOk()
+            ->assertSee('Pesan dari pasien.')
+            ->assertSee('Pesan dari pendamping.')
+            ->assertSee('Pesan dari petugas.')
+            ->assertSee('Anda')
+            ->assertSee('Pasien — Sari Pasien')
+            ->assertSee('Pendamping — Budi Pendamping');
 
         // Admin dashboard menghitung jumlah pasien (akun)
         $this->actingAs($admin)
@@ -357,6 +380,7 @@ class PasienRoleAndConversationTest extends TestCase
     {
         $hospital = $this->createHospital('RS Isolasi Peran');
         $admin = User::factory()->create(['role' => 'admin']);
+        $petugas = User::factory()->create(['role' => 'petugas', 'hospital_id' => $hospital->id]);
         $pendamping = User::factory()->create(['role' => 'pendamping']);
         $pasienUser = User::factory()->create(['role' => 'pasien']);
 
@@ -366,7 +390,7 @@ class PasienRoleAndConversationTest extends TestCase
 
         $visit = $this->createVisit($patient, $hospital, Visit::STATUS_TERJADWAL);
 
-        foreach ([$admin, $pendamping] as $otherUser) {
+        foreach ([$admin, $petugas, $pendamping] as $otherUser) {
             $this->actingAs($otherUser)->get(route('pasien.dashboard'))->assertForbidden();
             $this->actingAs($otherUser)->get(route('pasien.kunjungan.index'))->assertForbidden();
             $this->actingAs($otherUser)->get(route('pasien.kunjungan.show', $visit))->assertForbidden();
@@ -377,6 +401,8 @@ class PasienRoleAndConversationTest extends TestCase
 
         $this->actingAs($pasienUser)->get(route('admin.dashboard'))->assertForbidden();
         $this->actingAs($pasienUser)->get(route('admin.rumah-sakit.index'))->assertForbidden();
+        $this->actingAs($pasienUser)->get(route('petugas.dashboard'))->assertForbidden();
+        $this->actingAs($pasienUser)->get(route('petugas.kunjungan.index'))->assertForbidden();
         $this->actingAs($pasienUser)->get(route('pendamping.dashboard'))->assertForbidden();
         $this->actingAs($pasienUser)->get(route('pendamping.pasien.index'))->assertForbidden();
         $this->actingAs($pasienUser)->get(route('pendamping.kunjungan.index'))->assertForbidden();

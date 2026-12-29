@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         Gate::authorize('pasien.visit.viewAny');
 
-        $patient = $request->user()->patientProfile?->load('communicationProfile');
+        $patient = $request->user()->patientProfile?->load(['communicationProfile', 'caregivers']);
 
         $scheduledCount = $patient
             ? $patient->visits()->where('status', Visit::STATUS_TERJADWAL)->count()
@@ -32,11 +32,13 @@ class DashboardController extends Controller
             ? $patient->visits()
                 ->where('status', Visit::STATUS_TERJADWAL)
                 ->withUnreadFor($request->user())
-                ->with(['hospital', 'serviceRequests'])
+                ->with(['hospital.facilities', 'patient.caregivers', 'serviceRequests'])
                 ->orderBy('scheduled_at')
                 ->limit(3)
                 ->get()
             : collect();
+
+        $primaryVisit = $upcomingVisits->first();
 
         return view('pasien.dashboard', [
             'hasPatientProfile' => $patient !== null,
@@ -44,6 +46,7 @@ class DashboardController extends Controller
             'scheduledCount' => $scheduledCount,
             'unreadCount' => $unreadCount,
             'upcomingVisits' => $upcomingVisits,
+            'primaryVisit' => $primaryVisit,
         ]);
     }
 }
